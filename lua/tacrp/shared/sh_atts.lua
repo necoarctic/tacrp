@@ -91,8 +91,6 @@ function TacRP.LoadAtts()
 
     TacRP.Attachments_Bits = math.min(math.ceil(math.log(TacRP.Attachments_Count + 1, 2)), 32)
     hook.Run("TacRP_LoadAtts")
-
-    TacRP.InvalidateCache()
 end
 
 function TacRP.GetAttTable(name)
