@@ -136,7 +136,7 @@ function SWEP:DoDrawCrosshair(x, y)
         
         local crosshair_length = 4
 
-        if not self:UseAltRecoil() then
+        if not self.CrosshairStatic and not self:UseAltRecoil() then
             local spread = self:GetValue("Spread")
             spread = spread + self:GetValue("HipFireSpreadPenalty")
             local bloom_spread = self:GetValue("RecoilSpreadPenalty")
@@ -152,7 +152,7 @@ function SWEP:DoDrawCrosshair(x, y)
             end
         end
         
-        do
+        if not self.CrosshairStatic then
             local distance = TacRP.GetFOVAcc(self:GetValue("Spread") + self:GetValue("HipFireSpreadPenalty"))
             local thickness = 2
             local length = 1
@@ -166,7 +166,7 @@ function SWEP:DoDrawCrosshair(x, y)
         
         do
             local distance = spread
-            if self.CrosshairStatic then distance = 16 end
+            if self.CrosshairStatic then distance = s(8) end
             local thickness = 2
             local length = crosshair_length
             for i=1, 2 do
