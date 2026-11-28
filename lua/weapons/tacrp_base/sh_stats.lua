@@ -97,69 +97,69 @@ else
     end)
 end
 
-function SWEP:GetBaseValue(val)
-    local stat = self[val]
+function SWEP:GetBaseValue(key)
+    local value = self[key]
 
-    local cvar_modifier = key_to_cvar[val]
+    local cvar_modifier = key_to_cvar[key]
     if cvar_modifier then
-        stat = stat * cvar_modifier:GetFloat()
+        value = value * cvar_modifier:GetFloat()
     end
 
-    if self.BaseOnlyStats[val] then
-        return stat
+    if self.BaseOnlyStats[key] then
+        return value
     end
 
     local b = TacRP.GetBalanceMode()
     if b > 0 and self.BalanceStats != nil then
-        if TacRP.BalanceDefaults[b] and TacRP.BalanceDefaults[b][val] != nil then
-            stat = TacRP.BalanceDefaults[b][val]
+        if TacRP.BalanceDefaults[b] and TacRP.BalanceDefaults[b][key] != nil then
+            value = TacRP.BalanceDefaults[b][key]
         end
         for j = b, 1, -1 do
-            if self.BalanceStats[b] and self.BalanceStats[b][val] != nil then
-                stat = self.BalanceStats[b][val]
+            if self.BalanceStats[b] and self.BalanceStats[b][key] != nil then
+                value = self.BalanceStats[b][key]
                 break
             end
         end
     end
 
-    if isnumber(stat) then
-        if self.IntegerStats[val] then
-            stat = math.ceil(stat)
+    if isnumber(value) then
+        if self.IntegerStats[key] then
+            value = math.ceil(value)
         end
-        if !self.AllowNegativeStats[val] then
-            stat = math.max(stat, 0)
+        if !self.AllowNegativeStats[key] then
+            value = math.max(value, 0)
         end
     end
 
-    return stat
+    return value
 end
 
-function SWEP:GetValue(val, static, invert)
-    
+function SWEP:GetValue(key, static, invert)
+
     local cachei = invert and 2 or 1
 
     if static == nil then
         static = self.StaticStats
     end
 
-    if self.BaseOnlyStats[val] then
-        return self:GetTable()[val]
+    if self.BaseOnlyStats[key] then
+        return self:GetTable()[key]
     end
 
-    local stat = nil
+    local value = nil
 
     -- Generate a cache if it doesn't exist already
-    if !self.StatCache[val] or !self.StatCache[val][cachei] then
+    if !self.StatCache[key] or !self.StatCache[key][cachei] then
 
-        self.StatCache[val] = self.StatCache[val] or {}
+        self.StatCache[key] = self.StatCache[key] or {}
 
-        stat = self:GetBaseValue(val)
+        value = self:GetBaseValue(key)
 
         local modifiers = {
             ["stat"] = nil, -- return this unless hook is set
             ["hook"] = nil, -- if set, always call hook and use the following values
             ["func"] = {}, -- modifying functions
-            ["set"] = stat, -- override and no prefix
+            ["set"] = value, -- override and no prefix
             ["prio"] = 0, -- override priority
             ["add"] = 0,
             ["mul"] = 1,
@@ -167,18 +167,18 @@ function SWEP:GetValue(val, static, invert)
 
         -- local priority = 0
 
-        if !self.ExcludeFromRawStats[val] then
+        if !self.ExcludeFromRawStats[key] then
             for slot, slottbl in pairs(self.Attachments) do
                 if !slottbl.Installed then continue end
 
                 local atttbl = TacRP.GetAttTable(slottbl.Installed)
 
-                local att_priority = atttbl["Priority_" .. val] or 1
+                local att_priority = atttbl["Priority_" .. key] or 1
 
-                if atttbl[val] != nil and att_priority > modifiers.prio then
+                if atttbl[key] != nil and att_priority > modifiers.prio then
                     -- stat = atttbl[val]
                     -- priority = att_priority
-                    modifiers.set = atttbl[val]
+                    modifiers.set = atttbl[key]
                     modifiers.prio = att_priority
                 end
             end
@@ -189,52 +189,52 @@ function SWEP:GetValue(val, static, invert)
 
             local atttbl = TacRP.GetAttTable(slottbl.Installed)
 
-            local att_priority = atttbl["Override_Priority_" .. val] or 1
+            local att_priority = atttbl["Override_Priority_" .. key] or 1
 
-            if atttbl["Override_" .. val] != nil and att_priority > modifiers.prio then
+            if atttbl["Override_" .. key] != nil and att_priority > modifiers.prio then
                 -- stat = atttbl["Override_" .. val]
                 -- priority = att_priority
-                modifiers.set = atttbl["Override_" .. val]
+                modifiers.set = atttbl["Override_" .. key]
                 modifiers.prio = att_priority
             end
 
-            if atttbl["Add_" .. val] then -- isnumber(stat) and
+            if atttbl["Add_" .. key] then -- isnumber(stat) and
                 -- stat = stat + atttbl["Add_" .. val] * (invert and -1 or 1)
-                modifiers.add = modifiers.add + atttbl["Add_" .. val] * (invert and -1 or 1)
+                modifiers.add = modifiers.add + atttbl["Add_" .. key] * (invert and -1 or 1)
             end
 
-            if atttbl["Mult_" .. val] then -- isnumber(stat) and
+            if atttbl["Mult_" .. key] then -- isnumber(stat) and
                 if invert then
                     -- stat = stat / atttbl["Mult_" .. val]
-                    modifiers.mul = modifiers.mul / atttbl["Mult_" .. val]
+                    modifiers.mul = modifiers.mul / atttbl["Mult_" .. key]
                 else
                     -- stat = stat * atttbl["Mult_" .. val]
-                    modifiers.mul = modifiers.mul * atttbl["Mult_" .. val]
+                    modifiers.mul = modifiers.mul * atttbl["Mult_" .. key]
                 end
             end
 
-            if atttbl["Func_" .. val] then
-                table.insert(modifiers.func, atttbl["Func_" .. val])
+            if atttbl["Func_" .. key] then
+                table.insert(modifiers.func, atttbl["Func_" .. key])
             end
         end
 
-        if isfunction(self["Func_" .. val]) then
-            table.insert(modifiers.func, self["Func_" .. val])
+        if isfunction(self["Func_" .. key]) then
+            table.insert(modifiers.func, self["Func_" .. key])
         end
 
         -- Check for stat hooks. If any exist, we must call it whenever we try to get the stat.
         -- Cache this check so we don't unnecessarily call hook.Run a million times when nobody wants to hook us.
-        if table.Count(hook.GetTable()["TacRP_Stat_" .. val] or {}) > 0 then
+        if table.Count(hook.GetTable()["TacRP_Stat_" .. key] or {}) > 0 then
             modifiers.hook = true
         end
 
         -- Calculate the final value
         if isnumber(modifiers.set) then
             modifiers.stat = (modifiers.set + modifiers.add) * modifiers.mul
-            if self.IntegerStats[val] then
+            if self.IntegerStats[key] then
                 modifiers.stat = math.ceil(modifiers.stat)
             end
-            if !self.AllowNegativeStats[val] then
+            if !self.AllowNegativeStats[key] then
                 modifiers.stat = math.max(modifiers.stat, 0)
             end
         else
@@ -242,10 +242,10 @@ function SWEP:GetValue(val, static, invert)
         end
 
         -- Cache our final value, presence of hooks, and summed modifiers
-        self.StatCache[val][cachei] = modifiers
+        self.StatCache[key][cachei] = modifiers
     end
 
-    local cache = self.StatCache[val][cachei]
+    local cache = self.StatCache[key][cachei]
     if !static and (cache.hook or #cache.func > 0) then
         -- Run the hook
         -- Hooks are expected to modify "set", "prio", "add" and "mul", so we can do all calculations in the right order.
@@ -257,33 +257,33 @@ function SWEP:GetValue(val, static, invert)
             end
         end
         if cache.hook then
-            hook.Run("TacRP_Stat_" .. val, self, modifiers)
+            hook.Run("TacRP_Stat_" .. key, self, modifiers)
             if !istable(modifiers) then modifiers = {set = nil, prio = 0, add = 0, mul = 1} end -- some hook isn't cooperating!
         end
 
         if modifiers.prio > cache.prio then
-            stat = modifiers.set
+            value = modifiers.set
         else
-            stat = cache.set
+            value = cache.set
         end
 
-        if isnumber(stat) then
+        if isnumber(value) then
             if invert then
-                stat = (stat - modifiers.add - cache.add) / modifiers.mul / cache.mul
+                value = (value - modifiers.add - cache.add) / modifiers.mul / cache.mul
             else
-                stat = (stat + modifiers.add + cache.add) * modifiers.mul * cache.mul
+                value = (value + modifiers.add + cache.add) * modifiers.mul * cache.mul
             end
 
-            if self.IntegerStats[val] then
-                stat = math.ceil(stat)
+            if self.IntegerStats[key] then
+                value = math.ceil(value)
             end
-            if !self.AllowNegativeStats[val] then
-                stat = math.max(stat, 0)
+            if !self.AllowNegativeStats[key] then
+                value = math.max(value, 0)
             end
         end
     else
-        stat = cache.stat
+        value = cache.stat
     end
 
-    return stat
+    return value
 end
