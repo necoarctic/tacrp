@@ -867,14 +867,10 @@ function SWEP:C2_Open()
 					item.TargetID = TargetID
 					item.TargetData = TargetData
 					function item:Paint( w, h )
-						if false and self:IsHovered() then
+						if self:IsHovered() then
 							surface.SetDrawColor( COLOR_HOVER )
 							C2_Gradient_Left( 0, 0, w, h )
 						end
-						--[[ do
-							surface.SetDrawColor( COLOR_HOVER )
-							C2_Gradient_Up( 0, 0, w, h )
-						end ]]
 
 						C2_DrawText(
 							TacRP.TryTranslate(data.Name),
