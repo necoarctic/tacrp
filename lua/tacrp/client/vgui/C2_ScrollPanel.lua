@@ -1,7 +1,8 @@
 local s = TacRP.SS
 
 local PANEL = {}
-PANEL.TopBottomPadding = true
+PANEL.Pad_Right = 3
+PANEL.Pad_Tall = 3
 
 local function scroll_paint()
 	return true
@@ -10,18 +11,20 @@ end
 local function scroll_grip_paint( self, w, h )
 	local todo = DisableClipping( true )
 		surface.SetDrawColor( 255, 255, 255 )
-		local width = s(2)
-		local pad = self:GetParent():GetParent().TopBottomPadding and 1 or 0
+		local width = 1
+		local root = self:GetParent():GetParent()
+		local w_pad = root.Pad_Right or 0
+		local h_pad = root.Pad_Tall or 0
 		surface.DrawRect(
-			w - width - 3,
-			3 * pad,
+			w - width - w_pad,
+			h_pad,
 			width,
-			h - (6 * pad)
+			h - h_pad * 2
 		)
-	DisableClipping( todo )
-	return true
-end
-
+		DisableClipping( todo )
+		return true
+	end
+	
 function PANEL:Init()
 	self.VBar:SetWide( s(4) )
 	self.VBar:SetHideButtons(true)

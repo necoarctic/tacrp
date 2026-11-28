@@ -299,7 +299,7 @@ function SWEP:C2_Open()
 	local wep_class = wep.ClassName
 	local is_grenade = wep:GetValue("PrimaryGrenade")
 	C2 = vgui.Create( "EditablePanel" )
-	C2:SetSize( sw, sh )
+	C2:SetSize( sw - s(MARGIN_L*2), sh - s(MARGIN_L*2) )
 	C2:Center()
 	C2:MakePopup()
 	C2:SetPopupStayAtBack( true )
@@ -381,45 +381,72 @@ function SWEP:C2_Open()
 		end
 	end
 
-	--[[ C2.Interp = 0
+	local time = 1/3
+	local ease = 1/3
+
+	local header_height = s(MARGIN_S+24+MARGIN_S)
+	local slot_width = s( MARGIN_S * 2 + 96 + 4 )
+	
+	local function pain(self, w, h)
+		surface.SetDrawColor( self.debugcolor )
+		surface.DrawRect(0, 0, w, h)
+	end
 
 	local align_top = C2:Add("Panel")
-	align_top:SetSize( sw, sh )
-	function align_top:Think()
-		C2.Interp = math.Approach(C2.Interp, 1, RealFrameTime() / .4 )
-		align_top:SetY( math.ease.InCirc( 1-C2.Interp ) * -sh/2 )
-	end
-
+	align_top:SetWide( C2:GetWide() )
+	
 	local align_bottom = C2:Add("Panel")
-	align_bottom:SetSize( sw, sh )
-	function align_bottom:Think()
-		C2.Interp = math.Approach(C2.Interp, 1, RealFrameTime() / .4 )
-		align_bottom:SetY( math.ease.InCirc( 1-C2.Interp ) * -sh/2 )
-	end
-
+	align_bottom:SetWide( C2:GetWide() )
+	
 	local align_left = C2:Add("Panel")
-	align_left:SetSize( sw, sh )
-	function align_left:Think()
-		C2.Interp = math.Approach(C2.Interp, 1, RealFrameTime() / .4 )
-		align_left:SetX( math.ease.InCirc( 1-C2.Interp ) * -sw/2 )
-	end ]]
+	
+	local doll_wide = 36
+	local right_width = math.ceil( s(136) )
+	local align_right = C2:Add("Panel")
+
+	-- align_top.Paint = pain align_top.debugcolor = Color(100, 0, 0, 127)
+	-- align_bottom.Paint = pain align_bottom.debugcolor = Color(100, 0, 0, 127)
+	-- align_left.Paint = pain align_left.debugcolor = Color(0, 100, 0, 127)
+	-- align_right.Paint = pain align_right.debugcolor = Color(0, 0, 100, 127)
+
+	C2.interp = 0
+
+	function C2:PerformLayout(w, h)
+		-- C2.interp = math.Approach(  )
+		local _, header_tall = align_top:ChildrenSize()
+		local _, footer_tall = align_bottom:ChildrenSize()
+		local left_width = align_left:ChildrenSize()
+
+		align_top:SetTall( header_tall )
+		align_bottom:SetTall( footer_tall )
+		align_bottom:SetY( h - footer_tall )
+		
+		align_left:SetWide( left_width )
+		align_right:SetWide( right_width )
+		align_right:SetX( w - right_width )
+
+		-- offset from the header
+		align_left:SetY( header_tall + s(MARGIN_S) )
+		align_right:SetY( header_tall + s(MARGIN_S) )
+		align_left:SetTall( h - header_tall - s(MARGIN_S*2) )
+		align_right:SetTall( h - header_tall - s(MARGIN_S*2) )
+	end
 
 	local p_hint = C2:Add("Panel")
-	p_hint.CurrentID = nil
-	local wide = 160
-	p_hint:SetWide( s(wide) )
-	p_hint:DockPadding( s(MARGIN_S), s(MARGIN_S), s(MARGIN_S), s(MARGIN_S) )
-	p_hint:Center()
-	p_hint:SetDrawOnTop(true)
-
-	function p_hint:Paint( w, h )
-		surface.SetDrawColor( COLOR_BACKGROUND )
-		surface.DrawRect( 0, 0, w, h )
-		C2_Outline( 0, 0, w, h )
-	end
-
-	function p_hint:PerformLayout( w, h )
-		self:SizeToChildren( false, true )
+	local hint_wide = 160
+	do -- Hover hint
+		p_hint.CurrentID = nil
+		p_hint:SetWide( s(hint_wide) )
+		p_hint:DockPadding( s(MARGIN_S), s(MARGIN_S), s(MARGIN_S), s(MARGIN_S) )
+		p_hint:SetDrawOnTop(true)
+		function p_hint:Paint( w, h )
+			surface.SetDrawColor( COLOR_BACKGROUND )
+			surface.DrawRect( 0, 0, w, h )
+			C2_Outline( 0, 0, w, h )
+		end
+		function p_hint:PerformLayout( w, h )
+			self:SizeToChildren( false, true )
+		end
 	end
 
 	function C2:Think()
@@ -477,7 +504,7 @@ function SWEP:C2_Open()
 						else
 							local detail = p_hint:Add("Panel")
 							detail:Dock( TOP )
-							local lines = TacRP.MultiLineText(data.Text, s(wide - 4 - 4), "TacRP_STD_"..size )
+							local lines = TacRP.MultiLineText(data.Text, s(hint_wide - 4 - 4), "TacRP_STD_"..size )
 							detail:SetTall( s(#lines * size) )
 							detail:DockMargin( 0, 0, 0, s(1) )
 							function detail:Paint( w, h )
@@ -520,67 +547,69 @@ function SWEP:C2_Open()
 		end
 	end
 	
-	local p_header = C2:Add("Panel")
-	p_header:Dock(TOP)
-	p_header:SetTall( s(MARGIN_S+24+MARGIN_S) )
-	local weapon_full_name = TacRP.GetPhrase("wep."..wep_class..".name.full")
-		or TacRP.GetPhrase("wep."..wep_class..".name")
-		or wep:GetValue("PrintName")
-	function p_header:Paint( w, h )
-		C2_FullBox( 0, 0, w, h )
+	do -- Header
+		local p_header = align_top:Add("Panel")
+		p_header:Dock(FILL)
+		p_header:SetTall( s(MARGIN_S+24+MARGIN_S) )
+		local weapon_full_name = TacRP.GetPhrase("wep."..wep_class..".name.full")
+			or TacRP.GetPhrase("wep."..wep_class..".name")
+			or wep:GetValue("PrintName")
+		function p_header:Paint( w, h )
+			C2_FullBox( 0, 0, w, h )
 
-		C2_DrawText(
-			weapon_full_name,
-			"TacRP_STD_24",
-			s(MARGIN_M), h/2,
-			color_white,
-			nil,
-			TEXT_ALIGN_CENTER
-		)
-		local txt_weptype = TacRP.FormatTierType(wep.SubCatType, wep.SubCatTier, TacRP.UseTiers())
-
-		local txt_ammo
-		local ammotype = wep:GetAmmoType()
-		local ammoid = game.GetAmmoID(ammotype)
-		ammotype = game.GetAmmoName(ammoid)
-		
-		local items = 1
-		if ammotype ~= "" and ammoid != -1 then
-			txt_ammo = language.GetPhrase(ammotype .. "_ammo")
-			items = items + 1
-		end
-
-		local shift = s(10)
-		local bump_y = -shift/2 * items
-
-		C2_DrawText(
-			txt_weptype,
-			"TacRP_STD_10",
-			w - s(MARGIN_M), (h/2) + bump_y,
-			color_white,
-			TEXT_ALIGN_RIGHT
-		)
-		bump_y = bump_y + shift
-
-		if txt_ammo then
 			C2_DrawText(
-				txt_ammo,
+				weapon_full_name,
+				"TacRP_STD_24",
+				s(MARGIN_M), h/2,
+				color_white,
+				nil,
+				TEXT_ALIGN_CENTER
+			)
+			local txt_weptype = TacRP.FormatTierType(wep.SubCatType, wep.SubCatTier, TacRP.UseTiers())
+
+			local txt_ammo
+			local ammotype = wep:GetAmmoType()
+			local ammoid = game.GetAmmoID(ammotype)
+			ammotype = game.GetAmmoName(ammoid)
+			
+			local items = 1
+			if ammotype ~= "" and ammoid != -1 then
+				txt_ammo = language.GetPhrase(ammotype .. "_ammo")
+				items = items + 1
+			end
+
+			local shift = s(10)
+			local bump_y = -shift/2 * items
+
+			C2_DrawText(
+				txt_weptype,
 				"TacRP_STD_10",
 				w - s(MARGIN_M), (h/2) + bump_y,
 				color_white,
 				TEXT_ALIGN_RIGHT
 			)
 			bump_y = bump_y + shift
-		end
 
-		return true
+			if txt_ammo then
+				C2_DrawText(
+					txt_ammo,
+					"TacRP_STD_10",
+					w - s(MARGIN_M), (h/2) + bump_y,
+					color_white,
+					TEXT_ALIGN_RIGHT
+				)
+				bump_y = bump_y + shift
+			end
+
+			return true
+		end
 	end
 
-	do
+	do -- Footer
 		local SPACING_W = MARGIN_L
 		local SPACING_H = MARGIN_M
 		local LINE_HEIGHT = 10
-		local p_footer = C2:Add("Panel")
+		local p_footer = align_bottom:Add("Panel")
 		p_footer:SetWide( s(308) )
 
 		local txt_desc, txt_quote
@@ -630,151 +659,140 @@ function SWEP:C2_Open()
 				lines = lines + 1 + #TacRP.MultiLineText( txt_quote, w - s(SPACING_W*2), "TacRP_STD_10I" )
 			end
 			self:SetTall( s( SPACING_H*2 + LINE_HEIGHT*lines ) )
-			self:AlignBottom( s( MARGIN_L ) )
+			-- self:AlignBottom( s( MARGIN_L ) )
 			self:CenterHorizontal()
 		end
 	end
 	
-	local p_slotlist = C2:Add("C2_ScrollPanel")
-	p_slotlist:GetCanvas():DockPadding( 0, 0, s(4), 0 ) -- scrollbar
-	p_slotlist.TopBottomPadding = false
-	p_slotlist:SetWide( s( MARGIN_S * 2 + 96 + 4 ) )
-	p_slotlist:Dock(LEFT)
-	p_slotlist:DockMargin( 0, s(MARGIN_S), 0, 0 )
-	-- p_slotlist.Paint = paint_box
-
-	local p_attlist = C2:Add("C2_ScrollPanel")
-	p_attlist:GetCanvas():DockPadding( 0, 0, s(4), 0 ) -- scrollbar
-	p_attlist.TopBottomPadding = false
-	p_attlist:SetWide( s( MARGIN_S * 2 + 96 + 4 ) )
-	p_attlist:Dock(LEFT)
-	p_attlist:DockMargin( 0, s(MARGIN_S), 0, 0 )
-	p_attlist.ActiveSlot = nil
-	p_attlist.ChildPanels = {}
-	function p_attlist:Clear()
-		for i, v in ipairs(self.ChildPanels) do
-			v:Remove()
-			self.ChildPanels[i] = nil
-		end
-		self.ActiveSlot = nil
-	end
-
-	function p_attlist:Populate( category, weapon, slotindex, slotopener )
-		self:Clear()
-		self.SlotOpener = slotopener
+	do -- Slots and their attachments
+		local p_slotlist = align_left:Add("C2_ScrollPanel")
+		p_slotlist:Dock(LEFT)
+		p_slotlist:SetWide( s( MARGIN_S * 2 + 96 + 4 ) )
+		p_slotlist:Dock(LEFT)
+		-- p_slotlist.Paint = paint_box
 		
-		local atts = TacRP.GetAttsForCats( category, weapon )
-		table.sort(atts, sort_atts)
+		local p_attlist = align_left:Add("C2_ScrollPanel")
+		p_attlist:Dock(LEFT)
+		p_attlist:DockMargin( s(MARGIN_S), 0, 0, 0 )
+		p_attlist:SetWide( s( MARGIN_S * 2 + 96 + 4 ) )
+		p_attlist:Dock(LEFT)
+		p_attlist:Hide()
+		p_attlist.ActiveSlot = nil
+		p_attlist.ChildPanels = {}
 
-		for _, att in ipairs(atts) do
-			local button = p_attlist:Add("C2_AttachmentButton")
-			button:SetTall( s(BUTTON_HEIGHT) )
-			button:Dock(TOP)
-			button:DockMargin( 0, 0, 0, s(MARGIN_S) )
-			button.AttachmentName = att
-			button.AttachmentData = TacRP.Attachments[att]
-			button.AttList = p_attlist
-			button.Weapon = wep
-			button.SlotIndex = slotindex
-			button:SetupTarget()
-
-			table.insert(self.ChildPanels, button)
+		-- triple whammy to return correct ChildrenSize
+		function p_attlist:LayoutFix()
+			align_left:InvalidateLayout(true)
+			self:InvalidateLayout(true)
+			C2:InvalidateLayout(true)
 		end
 
-		self.ActiveSlot = slotindex
-	end
+		function p_attlist:Clear()
+			for i, v in ipairs(self.ChildPanels) do
+				v:Remove()
+				self.ChildPanels[i] = nil
+			end
+			self.ActiveSlot = nil
+			self:Hide()
+			self:LayoutFix()
+		end
 
-	for i, slot_data in ipairs( self.Attachments ) do
-		local button = p_slotlist:Add("C2_SlotButton")
-		button:Dock(TOP)
-		button:SetTall( s(BUTTON_HEIGHT) )
-		button:DockMargin( 0, 0, 0, s(MARGIN_S) )
-		button.Weapon = wep
-		button.SlotIndex = i
-		button.SlotData = slot_data
-		button.AttList = p_attlist
-		button:SetupTarget()
-		button:EvaluateSize()
-	end
-
-	-- take and hold support
-	if TAH and TAH.ConVars["game_limitedcust"] and TAH.ConVars["game_limitedcust"]:GetBool() then
-		local p = LocalPlayer()
-		local button = p_slotlist:Add("DButton")
-		button:Dock( TOP )
-		button:SetTall( s(BUTTON_HEIGHT) )
-		button:DockMargin( 0, 0, 0, s(MARGIN_S) )
-		function button:Paint(w, h)
-			C2_Box(0, 0, w, h)
+		function p_attlist:Populate( category, weapon, slotindex, slotopener )
+			self:Clear()
+			self.SlotOpener = slotopener
 			
-			C2_DrawText(
-				"Use Attachment Kit",
-				"TacRP_STD_12",
-				w/2,
-				h/2,
-				color_white,
-				TEXT_ALIGN_CENTER,
-				TEXT_ALIGN_CENTER
-			)
+			local atts = TacRP.GetAttsForCats( category, weapon )
+			table.sort(atts, sort_atts)
 
-			C2_Outline(0, 0, w, h)
-			return true
+			for _, att in ipairs(atts) do
+				local button = p_attlist:Add("C2_AttachmentButton")
+				button:SetTall( s(BUTTON_HEIGHT) )
+				button:Dock(TOP)
+				button:DockMargin( 0, 0, 0, s(MARGIN_S) )
+				button.AttachmentName = att
+				button.AttachmentData = TacRP.Attachments[att]
+				button.AttList = p_attlist
+				button.Weapon = wep
+				button.SlotIndex = slotindex
+				button:SetupTarget()
+
+				table.insert(self.ChildPanels, button)
+			end
+
+			self.ActiveSlot = slotindex
+			self:Show()
+			self:LayoutFix()
 		end
 
-		function button:DoClick()
-			if p.TAH_PendingAttWeapon == wep then
-				RunConsoleCommand("tah_attbox")
-			else
-				RunConsoleCommand("tah_use_attbox")
+		for i, slot_data in ipairs( self.Attachments ) do
+			local button = p_slotlist:Add("C2_SlotButton")
+			button:Dock(TOP)
+			button:SetTall( s(BUTTON_HEIGHT) )
+			button:DockMargin( 0, 0, 0, s(MARGIN_S) )
+			button.Weapon = wep
+			button.SlotIndex = i
+			button.SlotData = slot_data
+			button.AttList = p_attlist
+			button:SetupTarget()
+			button:EvaluateSize()
+		end
+
+		-- take and hold support
+		if TAH and TAH.ConVars["game_limitedcust"] and TAH.ConVars["game_limitedcust"]:GetBool() then
+			local p = LocalPlayer()
+			local button = p_slotlist:Add("DButton")
+			button:Dock( TOP )
+			button:SetTall( s(BUTTON_HEIGHT) )
+			button:DockMargin( 0, 0, 0, s(MARGIN_S) )
+			function button:Paint(w, h)
+				C2_Box(0, 0, w, h)
+				
+				C2_DrawText(
+					"Use Attachment Kit",
+					"TacRP_STD_12",
+					w/2,
+					h/2,
+					color_white,
+					TEXT_ALIGN_CENTER,
+					TEXT_ALIGN_CENTER
+				)
+
+				C2_Outline(0, 0, w, h)
+				return true
+			end
+
+			function button:DoClick()
+				if p.TAH_PendingAttWeapon == wep then
+					RunConsoleCommand("tah_attbox")
+				else
+					RunConsoleCommand("tah_use_attbox")
+				end
 			end
 		end
 	end
 
-	p_slotlist:InvalidateLayout( true )
-	p_slotlist:SizeToChildren( false, true )
-
-	local doll_wide = 36
-	local want_wide = 112
-
-	local p_align_right = C2:Add( "Panel" )
-	p_align_right:Dock(RIGHT)
-	p_align_right:SetWide( s(want_wide + doll_wide) )
-	p_align_right:DockMargin( 0, s(MARGIN_S), 0, 0 )
-	
 	if not self:GetValue("NoRanger") then
-		local p_align_dmgstats = p_align_right:Add( "Panel" )
-		p_align_dmgstats:Dock( TOP )
-		p_align_dmgstats:SetTall( s(80) )
-		p_align_dmgstats:DockMargin( 0, 0, 0, s(MARGIN_S) )
+		local top = align_right:Add("Panel")
+		top:Dock(TOP)
+		top:SetTall( s(80) )
+		top:DockMargin( 0, 0, 0, s(MARGIN_S) )
 
-		local p_dmgdoll = p_align_dmgstats:Add( "C2_DamageDoll" )
+		local p_dmgdoll = top:Add( "C2_DamageDoll" )
+		p_dmgdoll:Dock(LEFT)
+		p_dmgdoll:DockMargin( 0, 0, math.ceil( s(MARGIN_S) ), 0 )
 		p_dmgdoll:SetWide( s(doll_wide) )
-		p_dmgdoll:Dock( LEFT )
-		p_dmgdoll:DockMargin( 0, 0, s(MARGIN_S), 0 )
 		p_dmgdoll.Weapon = wep
 
-		local p_dmgrange = p_align_dmgstats:Add( "C2_DamageRange" )
-		p_dmgrange:Dock( FILL )
+		local p_dmgrange = top:Add( "C2_DamageRange" )
+		p_dmgrange:Dock(FILL)
 		p_dmgrange.Weapon = wep
 		p_dmgrange.DamageDoll = p_dmgdoll
 	end
 
-	local p_align_breakdown = p_align_right:Add("Panel")
-	p_align_breakdown:Dock( FILL )
-
-	--[[ for i=1, 3 do
-		local p_tab = p_align_breakdown:Add("DButton")
-		p_tab:Dock(TOP)
-		function p_tab:Paint( w, h )
-			C2_FullBox( 0, 0, w, h )
-			return true
-		end
-	end ]]
-
 	if not wep:GetValue("NoStatBox") then
-		local p_breakdown = p_align_right:Add("C2_ScrollPanel")
-		p_breakdown:Dock( RIGHT )
-		p_breakdown:SetWide( s( want_wide - MARGIN_S ) )
+		local p_breakdown = align_right:Add("C2_ScrollPanel")
+		p_breakdown:Dock( FILL )
+		p_breakdown:DockMargin( math.floor( s(doll_wide + MARGIN_S) ), 0, 0, 0 )
 		p_breakdown:GetCanvas():DockPadding( 0, s(MARGIN_S), 0, s(MARGIN_S) )
 		p_breakdown.Paint = paint_box
 		p_breakdown.ChildPanels = {}
