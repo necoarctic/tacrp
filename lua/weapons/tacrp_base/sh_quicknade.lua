@@ -21,8 +21,6 @@ function SWEP:PrimeGrenade()
 
     -- if self:SprintLock() then return end
 
-    self:CancelReload(false)
-
     local nade = self:GetValue("PrimaryGrenade") and TacRP.QuickNades[self:GetValue("PrimaryGrenade")] or self:GetGrenade()
 
     if nade.Singleton then
@@ -39,6 +37,7 @@ function SWEP:PrimeGrenade()
         rate = rate * 1.5
     end
 
+    self:CancelReload(false)
     self:SetPrimedGrenade(true)
     self:ToggleBlindFire(TacRP.BLINDFIRE_NONE)
     self:ScopeToggle(0)
