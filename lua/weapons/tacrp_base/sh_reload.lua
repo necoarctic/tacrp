@@ -234,7 +234,7 @@ function SWEP:CancelReload(do_finish_anim, dont_reset_lock)
 
     local stop = false
 
-    if do_finish_anim then
+    if reset_lock and do_finish_anim then
         if self:GetValue("ShotgunReload") then
             local mult = self:GetValue("ReloadTimeMult")
             local t = 1
