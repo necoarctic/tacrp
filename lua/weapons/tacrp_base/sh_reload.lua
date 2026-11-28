@@ -36,7 +36,7 @@ function SWEP:Reload()
         and (not akimbo or self:A_GetClip( true ) >= self:A_GetMaxClip( true )) then return end
     if self:Ammo1() <= 0 and !self:GetInfiniteAmmo() then return end
 
-    local mult = self:GetValue("ReloadTimeMult") / TacRP.ConVars["mult_reloadspeed"]:GetFloat()
+    local mult = self:GetValue("ReloadTimeMult")
     local anim = "reload"
 
     if self:GetValue("ShotgunReload") then
@@ -156,7 +156,7 @@ end
 
 function SWEP:EndReload()
     if self:GetValue("ShotgunReload") then
-        local mult = self:GetValue("ReloadTimeMult") / TacRP.ConVars["mult_reloadspeed"]:GetFloat()
+        local mult = self:GetValue("ReloadTimeMult")
         if self:Clip1() >= self:GetCapacity() or (!self:GetInfiniteAmmo() and self:Ammo1() == 0) or self:GetEndReload() then
 
             local cancellable = TacRP.ConVars["reload_sg_cancel"]:GetBool() and !self:GetValue("ShotgunFullCancel")
@@ -236,7 +236,7 @@ function SWEP:CancelReload(do_finish_anim, dont_reset_lock)
 
     if do_finish_anim then
         if self:GetValue("ShotgunReload") then
-            local mult = self:GetValue("ReloadTimeMult") / TacRP.ConVars["mult_reloadspeed"]:GetFloat()
+            local mult = self:GetValue("ReloadTimeMult")
             local t = 1
             if self.CurrentAnimation == "reload_start" and self.ShotgunReloadCompleteStart then
                 self:SetEndReload(true)

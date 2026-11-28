@@ -67,8 +67,43 @@ function SWEP:RunHook(val, data)
     return data
 end
 
+local key_to_cvar_name = {
+    ["AimDownSightsTime"] = "mult_aimdownsights",
+    ["SprintToFireTime"] = "mult_sprinttofire",
+    -- kick is omitted because takes place after the effects of bloom to recoil
+    ["RecoilVisualKick"] = "mult_recoil_vis",
+    ["ReloadTimeMult"] = "mult_reloadspeed",
+    ["Spread"] = "mult_spread_ads",
+    ["HipFireSpreadPenalty"] = "mult_spread_hip",
+    ["ShotgunPelletSpread"] = "mult_spread_shotgun",
+}
+local key_to_cvar = {}
+for key, cvar_name in pairs( key_to_cvar_name ) do
+    key_to_cvar[key] = TacRP.ConVars[cvar_name]
+end
+
+if SERVER then
+    util.AddNetworkString("tacrp_invalidatecache")
+    for _, cvar_name in pairs( key_to_cvar_name ) do
+        cvars.AddChangeCallback("tacrp_" .. cvar_name, function(convar, oldValue, newValue)
+            TacRP.InvalidateCache()
+            net.Start("tacrp_invalidatecache")
+            net.Broadcast()
+        end, "TacRP_BaseValue_Multipliers")
+    end
+else
+    net.Receive("tacrp_invalidatecache", function()
+        TacRP.InvalidateCache()
+    end)
+end
+
 function SWEP:GetBaseValue(val)
     local stat = self[val]
+
+    local cvar_modifier = key_to_cvar[val]
+    if cvar_modifier then
+        stat = stat * cvar_modifier:GetFloat()
+    end
 
     if self.BaseOnlyStats[val] then
         return stat
@@ -100,7 +135,7 @@ function SWEP:GetBaseValue(val)
 end
 
 function SWEP:GetValue(val, static, invert)
-
+    
     local cachei = invert and 2 or 1
 
     if static == nil then

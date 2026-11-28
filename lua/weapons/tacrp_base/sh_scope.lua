@@ -366,21 +366,14 @@ function SWEP:DoOldSchoolScopeBehavior()
             and !self:HasOptic()
 end
 
-
 function SWEP:GetAimDownSightsTime(base)
-    if base then
-        return self:GetBaseValue("AimDownSightsTime") * TacRP.ConVars["mult_aimdownsights"]:GetFloat()
-    else
-        return self:GetValue("AimDownSightsTime") * TacRP.ConVars["mult_aimdownsights"]:GetFloat()
-    end
+    local valfunc = base and self.GetBaseValue or self.GetValue
+    return valfunc(self, "AimDownSightsTime")
 end
 
 function SWEP:GetSprintToFireTime(base)
-    if base then
-        return self:GetBaseValue("SprintToFireTime") * TacRP.ConVars["mult_sprinttofire"]:GetFloat()
-    else
-        return self:GetValue("SprintToFireTime") * TacRP.ConVars["mult_sprinttofire"]:GetFloat()
-    end
+    local valfunc = base and self.GetBaseValue or self.GetValue
+    return valfunc(self, "SprintToFireTime")
 end
 
 function SWEP:GetPeeking()

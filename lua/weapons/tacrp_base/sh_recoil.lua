@@ -60,9 +60,6 @@ function SWEP:ApplyRecoil()
     local vis_kick = self:GetValue("RecoilVisualKick")
     local vis_shake = 0
 
-    vis_kick = vis_kick * TacRP.ConVars["mult_recoil_vis"]:GetFloat()
-    vis_shake = 0
-
     if self:GetInBipod() then
         vis_kick = vis_kick * math.min(1, self:GetValue("BipodKick"))
         vis_shake = math.max(0, 1 - self:GetValue("BipodKick"))
