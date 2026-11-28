@@ -19,7 +19,6 @@ local fonts_to_make = {
         sizes = {
             32,
             24,
-            14,
             12,
             10,
             8,

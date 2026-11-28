@@ -151,6 +151,7 @@ local function paint_box( _, w, h )
 end
 
 function C2_DrawText( t, f, x, y, c, ax, ay )
+	-- t = f:TrimLeft("TacRP_"):TrimLeft("STD_"):TrimLeft("LCD_")
 	draw.SimpleText( t, f, x, y+1, C2_COLOR_TextShadow, ax, ay )
 	draw.SimpleText( t, f, x+1, y+1, C2_COLOR_TextShadow, ax, ay )
 	draw.SimpleText( t, f, x+1, y+2, C2_COLOR_TextShadow, ax, ay )
@@ -163,6 +164,7 @@ function C2_DrawText( t, f, x, y, c, ax, ay )
 	draw.SimpleText( t, f, x+2, y, C2_Color_TextShadowLower, ax, ay )
 
 	draw.SimpleText( t, f, x, y, c, ax, ay )
+	return surface.GetTextSize(t)
 end
 
 local function C2_ShadowedRect( x, y, ax, ay, color )
@@ -401,7 +403,7 @@ function SWEP:C2_Open()
 	local align_left = C2:Add("Panel")
 	
 	local doll_wide = 36
-	local right_width = math.ceil( s(136) )
+	local right_width = math.ceil( s(142) )
 	local align_right = C2:Add("Panel")
 
 	-- align_top.Paint = pain align_top.debugcolor = Color(100, 0, 0, 127)
@@ -838,7 +840,7 @@ function SWEP:C2_Open()
 					local item = p_breakdown:Add( "Panel" )
 					table.insert( self.ChildPanels, item )
 					item:Dock( TOP )
-					item:SetTall( s(14) )
+					item:SetTall( s(12) )
 					item.TargetID = TargetID
 					item.TargetData = TargetData
 					function item:Paint( w, h )
@@ -848,7 +850,7 @@ function SWEP:C2_Open()
 						end
 						C2_DrawText(
 							TacRP.TryTranslate(data.Name),
-							"TacRP_STD_14",
+							"TacRP_STD_12",
 							s(4), 0,
 							color_white
 						)
@@ -861,14 +863,18 @@ function SWEP:C2_Open()
 					local item = p_breakdown:Add( "Panel" )
 					table.insert( self.ChildPanels, item )
 					item:Dock( TOP )
-					item:SetTall( s(14+5) )
+					item:SetTall( s(12+6) )
 					item.TargetID = TargetID
 					item.TargetData = TargetData
 					function item:Paint( w, h )
-						if self:IsHovered() then
+						if false and self:IsHovered() then
 							surface.SetDrawColor( COLOR_HOVER )
 							C2_Gradient_Left( 0, 0, w, h )
 						end
+						--[[ do
+							surface.SetDrawColor( COLOR_HOVER )
+							C2_Gradient_Up( 0, 0, w, h )
+						end ]]
 
 						C2_DrawText(
 							TacRP.TryTranslate(data.Name),
@@ -878,33 +884,36 @@ function SWEP:C2_Open()
 						)
 
 						local stat_color = cache.varying and (cache.positive and COLOR_POSITIVE or COLOR_NEGATIVE) or color_white
-
-						C2_DrawText(
+						
+						local bump_x = C2_DrawText(
 							cache.text_curr,
-							"TacRP_STD_14",
-							s(6+4), s(5),
-							stat_color
-						)
-
-						local bump_x = surface.GetTextSize(cache.text_curr) + s(4)
+							"TacRP_STD_12",
+							s(6+4), h,
+							stat_color,
+							nil,
+							TEXT_ALIGN_BOTTOM
+						) + s(4)
 
 						if cache.diff and cache.diff ~= "" then
 							local text_diff = "(" .. cache.diff .. ")"
-							C2_DrawText(
+							bump_x = bump_x + C2_DrawText(
 								text_diff,
-								"TacRP_STD_10",
-								s(6+4) + bump_x, s(5+3.5),
-								stat_color
-							)
-							bump_x = bump_x + surface.GetTextSize(text_diff) + s(4)
+								"TacRP_STD_8",
+								s(6+4) + bump_x, h - s(1),
+								stat_color,
+								nil,
+								TEXT_ALIGN_BOTTOM
+							) + s(4)
 						end
-
+						
 						if cache.text_curr ~= cache.text_base then
 							C2_DrawText(
 								cache.text_base,
-								"TacRP_STD_10",
-								s(6+4) + bump_x, s(5+3.5),
-								COLOR_OLD
+								"TacRP_STD_8",
+								s(6+4) + bump_x, h - s(1),
+								COLOR_OLD,
+								nil,
+								TEXT_ALIGN_BOTTOM
 							)
 						end
 						
