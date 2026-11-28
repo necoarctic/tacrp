@@ -1911,39 +1911,6 @@ local function menu_multipliers_ti(panel)
     panel:ControlHelp("#tacrp.balance.shotgunspread.desc")
 
     header(panel, "#tacrp.balance.ammoreload") -- \nAmmo & Reloading
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.infammo", -- Infinite Ammo
-        command = "tacrp_infiniteammo"
-    })
-    panel:ControlHelp("#tacrp.balance.infammo.desc")
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.inflaunchers", -- Infinite Ammo
-        command = "tacrp_infinitelaunchers"
-    })
-    panel:ControlHelp("#tacrp.balance.inflaunchers.desc")
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.infgren", -- Infinite Grenades
-        command = "tacrp_infinitegrenades"
-    })
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.dumpammo", -- Dump Ammo In Magazines
-        command = "tacrp_reload_dump"
-    })
-    panel:ControlHelp("#tacrp.balance.dumpammo.desc")
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.canjam", -- Automatically Clear Jams
-        command = "tacrp_can_jam"
-    })
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.autoclearjam", -- Automatically Clear Jams
-        command = "tacrp_jam_autoclear"
-    })
-    panel:ControlHelp("#tacrp.balance.autoclearjam.desc")
-    panel:AddControl("checkbox", {
-        label = "#tacrp.balance.expandammotype", -- Expanded Ammo Types
-        command = "tacrp_expandedammotypes"
-    })
-    panel:ControlHelp("#tacrp.balance.expandammotype.desc")
     panel:AddControl("slider", {
         label = "#tacrp.balance.defaultclipmult", -- Default Clip Multiplier
         command = "tacrp_defaultammo",
