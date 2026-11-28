@@ -458,63 +458,6 @@ SWEP.Akimbo = false
 SWEP.DualAkimbo = false
 SWEP.ClipSize2 = 0  // Magazine size for right gun
 
-// For DualAkimbo: redistribute magazine extension bonuses across both guns
-// Note: Func_ modifiers are ADDED to cached values, so we subtract to reduce
-function SWEP:Func_ClipSize(modifiers)
-    if !self.DualAkimbo then return end
-    // Gather the total Add_ClipSize from attachments
-    local totalAdd = 0
-    for slot, slottbl in pairs(self.Attachments) do
-        if !slottbl.Installed then continue end
-        local atttbl = TacRP.GetAttTable(slottbl.Installed)
-        if atttbl["Add_ClipSize"] then
-            totalAdd = totalAdd + atttbl["Add_ClipSize"]
-        end
-    end
-    // Subtract half (floor) so left gun gets ceil(total/2)
-    // cache has full totalAdd, we subtract floor(total/2) so result is ceil(total/2)
-    modifiers.add = modifiers.add - math.floor(totalAdd / 2)
-end
-
-function SWEP:Func_Spread(modifiers)
-    // DualAkimbo weapons can't ADS; their base Spread IS their hipfire spread,
-    // so route it through the hipfire multiplier instead of the ADS one.
-    if self:GetBaseValue("DualAkimbo") then
-        modifiers.mul = modifiers.mul * TacRP.ConVars["mult_spread_hip"]:GetFloat()
-    else
-        modifiers.mul = modifiers.mul * TacRP.ConVars["mult_spread_ads"]:GetFloat()
-    end
-end
-
-function SWEP:Func_HipFireSpreadPenalty(modifiers)
-    modifiers.mul = modifiers.mul * TacRP.ConVars["mult_spread_hip"]:GetFloat()
-end
-
-function SWEP:Func_ShotgunPelletSpread(modifiers)
-    modifiers.mul = modifiers.mul * TacRP.ConVars["mult_spread_shotgun"]:GetFloat()
-end
-
-function SWEP:Func_ClipSize2(modifiers)
-    if !self.DualAkimbo then return end
-    // ClipSize2 gets the same bonuses as ClipSize would get
-    // We need to manually gather Add_ClipSize and Mult_ClipSize from attachments
-    local totalAdd = 0
-    local totalMult = 1
-    for slot, slottbl in pairs(self.Attachments) do
-        if !slottbl.Installed then continue end
-        local atttbl = TacRP.GetAttTable(slottbl.Installed)
-        if atttbl["Add_ClipSize"] then
-            totalAdd = totalAdd + atttbl["Add_ClipSize"]
-        end
-        if atttbl["Mult_ClipSize"] then
-            totalMult = totalMult * atttbl["Mult_ClipSize"]
-        end
-    end
-    // Give half (rounded up) to right gun
-    modifiers.add = modifiers.add + math.ceil(totalAdd / 2)
-    modifiers.mul = modifiers.mul * totalMult
-end
-
 // attachments
 
 SWEP.AttachmentElements = nil
