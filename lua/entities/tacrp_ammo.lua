@@ -73,7 +73,7 @@ function ENT:ApplyAmmo(ply)
 
     if wpn.ArcticTacRP then
         ammotype = wpn:GetAmmoType()
-        clipsize = wpn.ClipSize
+        clipsize = wpn.ClipSize + wpn.ClipSize2
         max = (wpn:GetValue("SupplyAmmoAmount") or (clipsize * 6)) * (wpn:GetValue("SupplyLimit") or 1)
 
         if max <= 0 then
