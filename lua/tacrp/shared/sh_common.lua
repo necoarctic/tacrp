@@ -328,7 +328,8 @@ end)
 
 hook.Add("DoAnimationEvent", "TacRP_HandleAnimEvents", function(ply, event, data)
     local wep = ply:GetActiveWeapon()
-    if IsValid(wep) and wep.ArcticTacRP and event != 20 and data > 0 then // we are approximating; data must be an integer
+    if !(IsValid(wep) and wep.ArcticTacRP) then return end 
+    if event != 20 then // we are approximating; data must be an integer
         local t = data * 0.001
         if event == PLAYERANIMEVENT_ATTACK_PRIMARY then
             if data == 0 then
@@ -339,7 +340,7 @@ hook.Add("DoAnimationEvent", "TacRP_HandleAnimEvents", function(ply, event, data
                 ply:SetLayerDuration(GESTURE_SLOT_ATTACK_AND_RELOAD, math.abs(t))
             end
             return ACT_INVALID
-        end
+        elseif data <= 0 then return end
         if event == PLAYERANIMEVENT_ATTACK_SECONDARY then
             ply:AnimRestartGesture(GESTURE_SLOT_ATTACK_AND_RELOAD, ACT_GMOD_GESTURE_ITEM_THROW, true)
             ply:SetLayerDuration(GESTURE_SLOT_ATTACK_AND_RELOAD, t * 1.5)
