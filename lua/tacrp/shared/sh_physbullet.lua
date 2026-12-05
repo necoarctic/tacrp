@@ -452,6 +452,7 @@ end)
 
 if SERVER then
     net.Receive("tacrp_clientdamage", function(len, ply)
+        if not TacRP.ConVars["client_damage"]:GetBool() then return end
         local weapon = net.ReadEntity()
         local tgt = net.ReadEntity()
         if !IsValid(tgt) then return end
