@@ -76,6 +76,13 @@ local key_to_cvar_name = {
     ["Spread"] = "mult_spread_ads",
     ["HipFireSpreadPenalty"] = "mult_spread_hip",
     ["ShotgunPelletSpread"] = "mult_spread_shotgun",
+    ["RPM"] = "mult_rpm",
+    ["ShootTimeMult"] = "mult_rpm",
+    ["DeployTimeMult"] = "mult_deploytime",
+    ["HolsterTimeMult"] = "mult_holstertime",
+}
+local key_to_cvar_inverse = {
+	["ShootTimeMult"] = true,
 }
 local key_to_cvar = {}
 for key, cvar_name in pairs( key_to_cvar_name ) do
@@ -102,7 +109,11 @@ function SWEP:GetBaseValue(key)
 
     local cvar_modifier = key_to_cvar[key]
     if cvar_modifier then
-        value = value * cvar_modifier:GetFloat()
+        if key_to_cvar_inverse[key] then
+            value = value / cvar_modifier:GetFloat()
+        else
+            value = value * cvar_modifier:GetFloat()
+        end
     end
 
     if self.BaseOnlyStats[key] then

@@ -930,6 +930,24 @@ local conVars = {
         min = 0,
         replicated = true,
     },
+    {
+        name = "mult_rpm",
+        default = "1",
+        min = 0,
+        replicated = true,
+    },
+    {
+        name = "mult_deploytime",
+        default = "1",
+        min = 0,
+        replicated = true,
+    },
+    {
+        name = "mult_holstertime",
+        default = "1",
+        min = 0,
+        replicated = true,
+    },
 
     {
         name = "recoilreset",
@@ -1853,6 +1871,27 @@ local function menu_multipliers_ti(panel)
         max = 2,
     })
     panel:ControlHelp("#tacrp.balance.headshotmult.desc")
+    panel:AddControl("slider", {
+        label = "#tacrp.balance.rpm", -- RPM
+        command = "tacrp_mult_rpm",
+        type = "float",
+        min = 0.5,
+        max = 1.5,
+    })
+    panel:AddControl("slider", {
+        label = "#tacrp.balance.deploytime", -- Deploy Time
+        command = "tacrp_mult_deploytime",
+        type = "float",
+        min = 0.25,
+        max = 2,
+    })
+    panel:AddControl("slider", {
+        label = "#tacrp.balance.holstertime", -- Holster Time
+        command = "tacrp_mult_holstertime",
+        type = "float",
+        min = 0.25,
+        max = 2,
+    })
 
     header(panel, "#tacrp.balance.recoil")
     panel:AddControl("slider", {
