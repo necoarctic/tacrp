@@ -21,7 +21,7 @@ function SWEP:Reload()
     if self:StillWaiting() then return end
 
     if self:GetJammed() then
-        local t = self:PlayAnimation("jam", 0.75, true) or 0
+        local t = self:PlayAnimation("jam", 0.75, true)
         owner:DoCustomAnimEvent(PLAYERANIMEVENT_CANCEL_RELOAD, t * 1000)
         self:SetJammed(false)
         return

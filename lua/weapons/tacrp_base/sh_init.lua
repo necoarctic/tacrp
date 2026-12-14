@@ -14,7 +14,7 @@ function SWEP:DoDeployAnimation()
             t = self:PlayAnimation("deploy", self:GetValue("DeployTimeMult"))
         end
     end
-    self:SetAnimLockTime( ct + t * self.DeployEarlyFraction )
+    self:SetAnimLockTime( ct + t * (self.DeployEarlyFraction or 1) )
 end
 
 function SWEP:Deploy()
@@ -195,7 +195,7 @@ function SWEP:Holster(wep)
             reverse = -1
         end
 
-        local t = self:PlayAnimation(anim, self:GetValue("HolsterTimeMult") * reverse, false, true) or 0
+        local t = self:PlayAnimation(anim, self:GetValue("HolsterTimeMult") * reverse, false, true)
         self:SetHolsterTime(CurTime() + t * self.HolsterEarlyFraction)
         self:SetHolsterEntity(wep)
         self:SetAnimLockTime( math.huge )

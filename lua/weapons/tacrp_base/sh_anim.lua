@@ -1,7 +1,7 @@
 function SWEP:PlayAnimation(seq, mult, lock, doidle)
     local vm = self:GetVM()
-    if not vm then return end
-    if not vm:IsValid() then return end
+    if not vm then return 0 end
+    if not vm:IsValid() then return 0 end
 
     mult = mult or 1
     lock = lock or false
@@ -20,7 +20,7 @@ function SWEP:PlayAnimation(seq, mult, lock, doidle)
         seq = vm:LookupSequence(anim)
     end
 
-    if seq == -1 then return end
+    if seq == -1 then return 0 end
 
     self.CurrentAnimation = anim
     self.CurrentSeqeunce = seq
