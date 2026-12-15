@@ -195,7 +195,7 @@ hook.Add( "PreRegisterSWEP", "TacRP_PreRegisterSWEP", function( swep, class )
         swep.SubCatType = "Throwable"
         swep.SubCatTier = "Special"
     end
-    if swep.Base:StartsWith("tacrp_") then
+    if swep.Base and swep.Base:StartsWith("tacrp_") then
         swep.Category = "Tactical RP"
 
         local fixed_type = TacRP.Type_Fix[swep.SubCatType]
