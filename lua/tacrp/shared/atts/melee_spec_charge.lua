@@ -555,7 +555,7 @@ hook.Add("FinishMove", "TacRP_Charge", function(ply, mv)
                         end
                     end
 
-                    if tr.Hit then
+                    if tr and tr.Hit then
                         util.ScreenShake(tr.HitPos, 20, 125, d * 1, 750)
                     else
                         ply:EmitSound("TacRP.Charge.End") -- interrupt sound
