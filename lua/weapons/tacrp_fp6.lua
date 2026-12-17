@@ -199,7 +199,7 @@ SWEP.QCA_Eject = 2
 
 SWEP.MuzzleEffect = "muzzleflash_shotgun"
 SWEP.EjectEffect = 3
-SWEP.EjectDelay = 0.5
+SWEP.EjectDelay = 0.42
 
 // anims
 
